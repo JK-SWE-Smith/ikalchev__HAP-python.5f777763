@@ -565,17 +565,9 @@ class AccessoryDriver:
 
         Must be called in the event loop
         """
-        if self.aio_stop_event.is_set():
-            return
 
-        subscribed_clients = self.topics.get(topic, [])
-        logger.debug(
-            "Send event: topic(%s), data(%s), sender_client_addr(%s)",
-            topic,
-            data,
-            sender_client_addr,
-        )
-        unsubs = []
+        for client_addr in unsubs:
+            self.async_subscribe_client_topic(client_addr, topic, False)
         for client_addr in subscribed_clients:
             if sender_client_addr and sender_client_addr == client_addr:
                 logger.debug(
@@ -595,8 +587,16 @@ class AccessoryDriver:
                 unsubs.append(client_addr)
                 # Maybe consider removing the client_addr from every topic?
 
-        for client_addr in unsubs:
-            self.async_subscribe_client_topic(client_addr, topic, False)
+        subscribed_clients = self.topics.get(topic, [])
+        logger.debug(
+            "Send event: topic(%s), data(%s), sender_client_addr(%s)",
+            topic,
+            data,
+            sender_client_addr,
+        )
+        if self.aio_stop_event.is_set():
+            return
+        unsubs = []
 
     def config_changed(self):
         """Notify the driver that the accessory's configuration has changed.
