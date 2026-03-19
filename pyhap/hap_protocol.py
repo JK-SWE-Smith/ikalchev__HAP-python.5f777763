@@ -179,7 +179,7 @@ class HAPServerProtocol(asyncio.Protocol):
         if self.hap_crypto:
             self.hap_crypto.receive_data(data)
             try:
-                unencrypted_data = self.hap_crypto.decrypt()
+                pass
             except InvalidTag as ex:
                 logger.debug(
                     "%s (%s): Decrypt failed, closing connection: %s",
