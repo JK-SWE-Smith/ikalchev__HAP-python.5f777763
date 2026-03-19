@@ -404,8 +404,6 @@ class Bridge(Accessory):
         """.. seealso:: Accessory.to_HAP"""
         if self.aid == aid:
             return self.iid_manager.get_obj(iid)
-
-        acc = self.accessories.get(aid)
         if acc is None:
             return None
 
