@@ -216,11 +216,6 @@ class HAPServerHandler:
         assert self.response is not None  # nosec
         self.response.headers.append((header, value))
 
-    def end_response(self, bytesdata: bytes) -> None:
-        """Combines adding a length header and actually sending the data."""
-        assert self.response is not None  # nosec
-        self.response.body = bytesdata
-
     def dispatch(
         self, request: h11.Request, body: Optional[bytes] = None
     ) -> HAPResponse:
@@ -555,86 +550,6 @@ class HAPServerHandler:
         )
         self._send_tlv_pairing_response(data)
 
-    def _pair_verify_two(self, tlv_objects: Dict[bytes, bytes]) -> None:
-        """Verify the client proof and upgrade to encrypted transport.
-
-        @param tlv_objects: The TLV data received from the client.
-        @type tlv_object: dict
-        """
-        logger.debug("%s: Pair verify [2/2]", self.client_address)
-        encrypted_data = tlv_objects[HAP_TLV_TAGS.ENCRYPTED_DATA]
-        cipher = ChaCha20Poly1305(self.enc_context["pre_session_key"])
-        try:
-            decrypted_data = cipher.decrypt(
-                self.PVERIFY_2_NONCE, bytes(encrypted_data), b""
-            )
-        except InvalidTag:
-            self._send_authentication_error_tlv_response(HAP_TLV_STATES.M4)
-            return
-
-        dec_tlv_objects = tlv.decode(bytes(decrypted_data))
-        client_username = dec_tlv_objects[HAP_TLV_TAGS.USERNAME]
-        public_key: x25519.X25519PublicKey = self.enc_context["public_key"]
-        raw_public_key = public_key.public_bytes(
-            encoding=serialization.Encoding.Raw,
-            format=serialization.PublicFormat.Raw,
-        )
-        material = self.enc_context["client_public"] + client_username + raw_public_key
-
-        client_uuid = uuid.UUID(str(client_username, "utf-8"))
-        perm_client_public = self.state.paired_clients.get(client_uuid)
-        if perm_client_public is None:
-            logger.error(
-                "%s: Client %s with uuid %s attempted pair verify "
-                "without being paired first (public_key=%s, paired clients=%s).",
-                self.accessory_handler.accessory.display_name,
-                self.client_address,
-                client_uuid,
-                raw_public_key.hex(),
-                {uuid: key.hex() for uuid, key in self.state.paired_clients.items()},
-            )
-            self._send_authentication_error_tlv_response(HAP_TLV_STATES.M4)
-            return
-
-        verifying_key = ed25519.Ed25519PublicKey.from_public_bytes(perm_client_public)
-        try:
-            verifying_key.verify(dec_tlv_objects[HAP_TLV_TAGS.PROOF], material)
-        except (InvalidSignature, KeyError) as ex:
-            logger.error("%s: %s, abort.", self.client_address, ex)
-            self._send_authentication_error_tlv_response(HAP_TLV_STATES.M4)
-            return
-
-        logger.debug(
-            "%s: Pair verify with client completed. Switching to "
-            "encrypted transport.",
-            self.client_address,
-        )
-
-        data = tlv.encode(HAP_TLV_TAGS.SEQUENCE_NUM, HAP_TLV_STATES.M4)
-        self._send_tlv_pairing_response(data)
-
-        if client_uuid not in self.state.uuid_to_bytes:
-            # We are missing the raw bytes for this client, so we need to
-            # add them to the state and persist so list pairings works.
-            self.state.uuid_to_bytes[client_uuid] = client_username
-            self.accessory_handler.async_persist()
-
-        assert self.response is not None  # nosec
-        self.response.shared_key = self.enc_context["shared_key"]
-        self.is_encrypted = True
-        self.client_uuid = client_uuid
-        del self.enc_context
-
-    def handle_accessories(self) -> None:
-        """Handles a client request to get the accessories."""
-        if not self.is_encrypted:
-            raise UnprivilegedRequestException
-
-        hap_rep = self.accessory_handler.get_accessories()
-        self.send_response(HTTPStatus.OK)
-        self.send_header("Content-Type", self.JSON_RESPONSE_TYPE)
-        self.end_response(to_hap_json(hap_rep))
-
     def handle_get_characteristics(self) -> None:
         """Handles a client request to get certain characteristics."""
         if not self.is_encrypted:
@@ -818,12 +733,6 @@ class HAPServerHandler:
                 HAP_TLV_ERRORS.AUTHENTICATION,
             )
         )
-
-    def _send_tlv_pairing_response(self, data: bytes) -> None:
-        """Send a TLV encoded pairing response."""
-        self.send_response(HTTPStatus.OK)
-        self.send_header("Content-Type", self.PAIRING_RESPONSE_TYPE)
-        self.end_response(data)
 
     def handle_resource(self) -> None:
         """Get a snapshot from the camera."""
