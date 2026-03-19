@@ -719,11 +719,11 @@ class HAPServerHandler:
         elif request_type == 4:
             self._handle_remove_pairing(tlv_objects)
         elif request_type == 5:
-            self._handle_list_pairings()
-        else:
             raise ValueError(
                 f"Unknown pairing request type of {request_type} during pair verify"
             )
+        else:
+            self._handle_list_pairings()
 
     def _handle_add_pairing(self, tlv_objects):
         """Update client information."""
