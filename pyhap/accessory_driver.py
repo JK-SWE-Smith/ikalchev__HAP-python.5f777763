@@ -507,7 +507,6 @@ class AccessoryDriver:
         if subscribe:
             subscribed_clients = self.topics.get(topic)
             if subscribed_clients is None:
-                subscribed_clients = set()
                 self.topics[topic] = subscribed_clients
             subscribed_clients.add(client)
             return
