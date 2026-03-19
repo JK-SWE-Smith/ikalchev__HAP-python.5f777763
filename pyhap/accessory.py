@@ -137,13 +137,6 @@ class Accessory:
     ) -> Service:
         """Create a service with the given name and add it to this acc."""
         service = self.driver.loader.get_service(service)
-        if unique_id is not None:
-            service.unique_id = unique_id
-        if chars:
-            chars = chars if isinstance(chars, list) else [chars]
-            for char_name in chars:
-                char = self.driver.loader.get_char(char_name)
-                service.add_characteristic(char)
         self.add_service(service)
         return service
 
