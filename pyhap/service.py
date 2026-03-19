@@ -116,30 +116,6 @@ class Service:
             char.getter_callback = getter_callback
         return char
 
-    # pylint: disable=invalid-name
-    def to_HAP(self, include_value: bool = True) -> Dict[str, Any]:
-        """Create a HAP representation of this Service.
-
-        :return: A HAP representation.
-        :rtype: dict.
-        """
-        hap = {
-            HAP_REPR_IID: self.broker.iid_manager.get_iid(self),
-            HAP_REPR_TYPE: self._uuid_str,
-            HAP_REPR_CHARS: [c.to_HAP(include_value) for c in self.characteristics],
-        }
-
-        if self.is_primary_service is not None:
-            hap[HAP_REPR_PRIMARY] = self.is_primary_service
-
-        if self.linked_services:
-            linked: List[int] = []
-            for linked_service in self.linked_services:
-                linked.append(linked_service.broker.iid_manager.get_iid(linked_service))
-            hap[HAP_REPR_LINKED] = linked
-
-        return hap
-
     @classmethod
     def from_dict(
         cls, name: str, json_dict: Dict[str, Any], loader: "Loader"
