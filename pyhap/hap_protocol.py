@@ -117,8 +117,6 @@ class HAPServerProtocol(asyncio.Protocol):
 
     def close(self) -> None:
         """Remove the connection and close the transport."""
-        if self.peername in self.connections:
-            del self.connections[self.peername]
         self.transport.write_eof()
         self.transport.close()
 
