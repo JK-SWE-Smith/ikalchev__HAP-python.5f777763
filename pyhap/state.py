@@ -57,11 +57,6 @@ class State:
         self.uuid_to_bytes: Dict[UUID, bytes] = {}
         self.accessories_hash = None
 
-    @property
-    def address(self) -> str:
-        """Return the first address for backwards compat."""
-        return self.addresses[0]
-
     # ### Pairing ###
     @property
     def paired(self) -> bool:
