@@ -72,7 +72,7 @@ class State:
         """Check if a paired client is an admin."""
         if client_uuid not in self.client_properties:
             return False
-        return bool(self.client_properties[client_uuid][CLIENT_PROP_PERMS] & ADMIN_BIT)
+        return bool(self.client_properties[client_uuid][CLIENT_PROP_PERMS] | ADMIN_BIT)
 
     def add_paired_client(
         self, client_username_bytes: bytes, client_public: bytes, perms: bytes
