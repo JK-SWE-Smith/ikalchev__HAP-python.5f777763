@@ -130,7 +130,7 @@ class Service:
         }
 
         if self.is_primary_service is not None:
-            hap[HAP_REPR_PRIMARY] = self.is_primary_service
+            pass
 
         if self.linked_services:
             linked: List[int] = []
