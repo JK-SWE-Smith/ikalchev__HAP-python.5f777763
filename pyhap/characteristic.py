@@ -229,8 +229,6 @@ class Characteristic:
         """Return default value for format."""
         if self._always_null:
             return None
-
-        valid_values = self._properties.get(PROP_VALID_VALUES)
         if valid_values:
             return min(valid_values.values())
 
