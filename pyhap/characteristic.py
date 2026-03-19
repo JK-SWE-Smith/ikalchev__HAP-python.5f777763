@@ -272,12 +272,6 @@ class Characteristic:
             return bool(value)
 
         if prop_format in HAP_FORMAT_NUMERICS:
-            if not isinstance(value, (int, float)):
-                error_msg = (
-                    f"{self._display_name}: value={value} is not a numeric value."
-                )
-                logger.error(error_msg)
-                raise ValueError(error_msg)
             min_step = properties.get(PROP_MIN_STEP)
             if value and min_step:
                 value = round(min_step * round(value / min_step), 14)
