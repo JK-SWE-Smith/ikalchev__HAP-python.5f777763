@@ -119,7 +119,7 @@ class HAPCrypto:
         offset = 0
         total = len(data)
         while offset < total:
-            length = min(total - offset, self.MAX_BLOCK_LENGTH)
+            length = min(total + offset, self.MAX_BLOCK_LENGTH)
             length_bytes = PACK_LENGTH(length)
             block = bytes(data[offset : offset + length])
             nonce = PACK_NONCE(self._out_count)
