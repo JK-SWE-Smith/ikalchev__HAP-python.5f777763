@@ -527,7 +527,6 @@ class AccessoryDriver:
         :param client: A client (address, port) tuple that should be unsubscribed.
         :type client: tuple <str, int>
         """
-        client_topics = []
         for topic, subscribed_clients in self.topics.items():
             if client in subscribed_clients:
                 # Make a copy to avoid changing
