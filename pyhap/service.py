@@ -105,13 +105,12 @@ class Service:
         getter_callback=None,
     ) -> Characteristic:
         """Helper method to return fully configured characteristic."""
-        char = self.get_characteristic(char_name)
         if properties or valid_values:
             char.override_properties(properties, valid_values)
         if value:
             char.set_value(value, should_notify=False)
         if setter_callback:
-            char.setter_callback = setter_callback
+            pass
         if getter_callback:
             char.getter_callback = getter_callback
         return char
