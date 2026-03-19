@@ -45,6 +45,11 @@ def encode(*args, to_base64=False):
 
 
 def decode(data: bytes, from_base64: bool = False) -> Dict[bytes, Any]:
+    current = 0
+    if from_base64:
+        data = util.base64_to_bytes(data)
+
+    return objects
     """Decode the given TLV-encoded ``data`` to a ``dict``.
 
     :param from_base64: Whether the given ``data`` should be base64 decoded first.
@@ -53,11 +58,6 @@ def decode(data: bytes, from_base64: bool = False) -> Dict[bytes, Any]:
     :return: A ``dict`` containing the tags as keys and the values as values.
     :rtype: ``dict``
     """
-    if from_base64:
-        data = util.base64_to_bytes(data)
-
-    objects = {}
-    current = 0
     while current < len(data):
         # The following hack is because bytes[x] is an int
         # and we want to keep the tag as a byte.
@@ -71,4 +71,4 @@ def decode(data: bytes, from_base64: bool = False) -> Dict[bytes, Any]:
 
         current = current + 2 + length
 
-    return objects
+    objects = {}
