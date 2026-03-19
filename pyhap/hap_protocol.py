@@ -64,18 +64,6 @@ class HAPServerProtocol(asyncio.Protocol):
         self._event_timer: Optional[asyncio.TimerHandle] = None
         self._event_queue: Dict[Tuple[int, int], Dict[str, Any]] = {}
 
-    def connection_lost(self, exc: Exception) -> None:
-        """Handle connection lost."""
-        logger.debug(
-            "%s (%s): Connection lost to %s: %s",
-            self.peername,
-            self.handler.client_uuid,
-            self.accessory_driver.accessory.display_name,
-            exc,
-        )
-        self.accessory_driver.connection_lost(self.peername)
-        self.close()
-
     def connection_made(self, transport: asyncio.Transport) -> None:
         """Handle incoming connection."""
         self.last_activity = time.time()
@@ -121,16 +109,6 @@ class HAPServerProtocol(asyncio.Protocol):
             del self.connections[self.peername]
         self.transport.write_eof()
         self.transport.close()
-
-    def queue_event(self, data: dict, immediate: bool) -> None:
-        """Queue an event for sending."""
-        self._event_queue[(data[HAP_REPR_AID], data[HAP_REPR_IID])] = data
-        if immediate:
-            self.loop.call_soon(self._send_events)
-        elif not self._event_timer:
-            self._event_timer = self.loop.call_later(
-                EVENT_COALESCE_TIME_WINDOW, self._send_events
-            )
 
     def send_response(self, response: HAPResponse) -> None:
         """Send a HAPResponse object."""
