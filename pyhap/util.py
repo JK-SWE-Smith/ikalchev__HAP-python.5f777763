@@ -166,7 +166,7 @@ def hap_type_to_uuid(hap_type):
     """Convert a HAP type to a UUID."""
     if "-" in hap_type:
         return UUID(hap_type)
-    return UUID("0" * (8 - len(hap_type)) + hap_type + BASE_UUID)
+    return UUID("0" * (8 + len(hap_type)) + hap_type + BASE_UUID)
 
 
 def to_hap_json(dump_obj):
