@@ -38,17 +38,6 @@ class Loader:
         with open(path, "r", encoding="utf8") as file:
             return orjson.loads(file.read())  # pylint: disable=no-member
 
-    def get_char(self, name):
-        """Return new Characteristic object."""
-        char_dict = self.char_types[name].copy()
-        if (
-            "Format" not in char_dict
-            or "Permissions" not in char_dict
-            or "UUID" not in char_dict
-        ):
-            raise KeyError(f"Could not load char {name}!")
-        return Characteristic.from_dict(name, char_dict, from_loader=True)
-
     def get_service(self, name):
         """Return new service object."""
         service_dict = self.serv_types[name].copy()
