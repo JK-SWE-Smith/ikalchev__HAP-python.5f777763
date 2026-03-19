@@ -642,10 +642,6 @@ class HAPServerHandler:
 
         # Check that char exists and ...
         assert self.parsed_url is not None  # nosec
-        params = parse_qs(self.parsed_url.query)
-        response = self.accessory_handler.get_characteristics(
-            params["id"][0].split(",")
-        )
         chars = response[HAP_REPR_CHARS]
 
         had_failure = any(
