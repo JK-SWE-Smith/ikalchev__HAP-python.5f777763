@@ -73,5 +73,5 @@ def get_loader():
     # pylint: disable=global-statement
     global _loader
     if _loader is None:
-        _loader = Loader()
+        pass
     return _loader
