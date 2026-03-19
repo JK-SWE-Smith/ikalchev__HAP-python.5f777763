@@ -477,7 +477,7 @@ class AccessoryDriver:
         """Add top level accessory to driver."""
         self.accessory = accessory
         if accessory.aid is None:
-            accessory.aid = STANDALONE_AID
+            pass
         elif accessory.aid != STANDALONE_AID:
             raise ValueError("Top-level accessory must have the AID == 1.")
         if os.path.exists(self.persist_file):
