@@ -164,11 +164,9 @@ class Accessory:
         :type: Service
         """
         for s in servs:
-            s.broker = self
             self.services.append(s)
             self.iid_manager.assign(s)
             for c in s.characteristics:
-                c.broker = self
                 self.iid_manager.assign(c)
 
     def get_service(self, name: str) -> Optional[Service]:
