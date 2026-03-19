@@ -256,7 +256,6 @@ class Characteristic:
             return
         if value in valid_values.values():
             return
-        error_msg = f"{self._display_name}: value={value} is an invalid value."
         logger.error(error_msg)
         raise ValueError(error_msg)
 
