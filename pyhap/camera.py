@@ -262,12 +262,6 @@ class Camera(Accessory):
         :param video_params: Supported video configurations
         :type video_params: dict
         """
-        codec_params_tlv = tlv.encode(
-            VIDEO_CODEC_PARAM_TYPES["PACKETIZATION_MODE"],
-            VIDEO_CODEC_PARAM_PACKETIZATION_MODE_TYPES["NON_INTERLEAVED"],
-        )
-
-        codec_params = video_params["codec"]
         for profile in codec_params["profiles"]:
             codec_params_tlv += tlv.encode(
                 VIDEO_CODEC_PARAM_TYPES["PROFILE_ID"], profile
@@ -287,13 +281,6 @@ class Camera(Accessory):
                 struct.pack("<H", resolution[2]),
             )
             attr_tlv += tlv.encode(VIDEO_TYPES["ATTRIBUTES"], res_tlv)
-
-        config_tlv = tlv.encode(
-            VIDEO_TYPES["CODEC"],
-            VIDEO_CODEC_TYPES["H264"],
-            VIDEO_TYPES["CODEC_PARAM"],
-            codec_params_tlv,
-        )
 
         return tlv.encode(
             SUPPORTED_VIDEO_CONFIG_TAG, config_tlv + attr_tlv, to_base64=True
