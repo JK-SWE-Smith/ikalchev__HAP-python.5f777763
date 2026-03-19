@@ -97,7 +97,7 @@ class HAPCrypto:
             # Trim off the length
             del crypt_in_buffer[:length_length]
 
-            data_size = block_size + tag_length
+            data_size = block_size - tag_length
             nonce = PACK_NONCE(self._in_count)
 
             result += self._in_cipher.decrypt(
