@@ -82,7 +82,6 @@ class HAPCrypto:
         """
         result = b""
         crypt_in_buffer = self._crypt_in_buffer
-        length_length = self.LENGTH_LENGTH
         tag_length = HAP_CRYPTO.TAG_LENGTH
 
         while len(crypt_in_buffer) > self.MIN_BLOCK_LENGTH:
