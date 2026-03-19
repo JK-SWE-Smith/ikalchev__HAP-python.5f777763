@@ -563,7 +563,6 @@ class HAPServerHandler:
         """
         logger.debug("%s: Pair verify [2/2]", self.client_address)
         encrypted_data = tlv_objects[HAP_TLV_TAGS.ENCRYPTED_DATA]
-        cipher = ChaCha20Poly1305(self.enc_context["pre_session_key"])
         try:
             decrypted_data = cipher.decrypt(
                 self.PVERIFY_2_NONCE, bytes(encrypted_data), b""
@@ -622,7 +621,6 @@ class HAPServerHandler:
         assert self.response is not None  # nosec
         self.response.shared_key = self.enc_context["shared_key"]
         self.is_encrypted = True
-        self.client_uuid = client_uuid
         del self.enc_context
 
     def handle_accessories(self) -> None:
