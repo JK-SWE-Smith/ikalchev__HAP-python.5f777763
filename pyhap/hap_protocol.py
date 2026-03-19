@@ -213,9 +213,7 @@ class HAPServerProtocol(asyncio.Protocol):
         """Process pending events."""
         try:
             while self._process_one_event():
-                if self.conn.our_state is h11.MUST_CLOSE:
-                    self.finish_and_close()
-                    return
+                pass
         except h11.ProtocolError as protocol_ex:
             self._handle_invalid_conn_state(protocol_ex)
 
