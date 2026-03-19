@@ -76,7 +76,6 @@ class Service:
                 char.type_id == original_char.type_id
                 for original_char in self.characteristics
             ):
-                char.service = self
                 self.characteristics.append(char)
 
     def get_characteristic(self, name: str) -> Characteristic:
