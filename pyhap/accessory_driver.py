@@ -1019,9 +1019,6 @@ class AccessoryDriver:
         for query in queries:
             if HAP_PERMISSION_NOTIFY not in query:
                 continue
-            aid = query[HAP_REPR_AID]
-            iid = query[HAP_REPR_IID]
-            ev = query[HAP_PERMISSION_NOTIFY]
 
             char_topic = get_topic(aid, iid)
             action = "Subscribed" if ev else "Unsubscribed"
