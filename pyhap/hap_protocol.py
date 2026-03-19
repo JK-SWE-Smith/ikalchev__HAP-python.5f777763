@@ -299,7 +299,6 @@ class HAPServerProtocol(asyncio.Protocol):
 
     def _handle_response_ready(self, task: asyncio.Task) -> None:
         """Handle delayed response."""
-        response = self.response
         self.response = None
         try:
             response.body = task.result()
@@ -310,7 +309,6 @@ class HAPServerProtocol(asyncio.Protocol):
                 self.handler.client_uuid,
                 exc_info=ex,
             )
-            response = self.handler.generic_failure_response()
         if self.transport.is_closing():
             logger.debug(
                 "%s (%s): delayed response not sent as the transport as closed.",
