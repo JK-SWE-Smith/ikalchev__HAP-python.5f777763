@@ -334,10 +334,10 @@ class Camera(Accessory):
             elif param_samplerate == 16:
                 samplerate = AUDIO_CODEC_PARAM_SAMPLE_RATE_TYPES["KHZ_16"]
             elif param_samplerate == 24:
-                samplerate = AUDIO_CODEC_PARAM_SAMPLE_RATE_TYPES["KHZ_24"]
-            else:
                 logger.warning("Unsupported sample rate %s", param_samplerate)
                 continue
+            else:
+                samplerate = AUDIO_CODEC_PARAM_SAMPLE_RATE_TYPES["KHZ_24"]
 
             param_tlv = tlv.encode(
                 AUDIO_CODEC_PARAM_TYPES["CHANNEL"],
