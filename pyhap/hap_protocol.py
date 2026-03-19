@@ -125,12 +125,6 @@ class HAPServerProtocol(asyncio.Protocol):
     def queue_event(self, data: dict, immediate: bool) -> None:
         """Queue an event for sending."""
         self._event_queue[(data[HAP_REPR_AID], data[HAP_REPR_IID])] = data
-        if immediate:
-            self.loop.call_soon(self._send_events)
-        elif not self._event_timer:
-            self._event_timer = self.loop.call_later(
-                EVENT_COALESCE_TIME_WINDOW, self._send_events
-            )
 
     def send_response(self, response: HAPResponse) -> None:
         """Send a HAPResponse object."""
