@@ -661,40 +661,6 @@ class Camera(Accessory):
 
         self._streaming_status[stream_idx] = STREAMING_STATUS["AVAILABLE"]
 
-    def set_selected_stream_configuration(self, value):
-        """Set the selected stream configuration.
-
-        Called from iOS to set the SelectedRTPStreamConfiguration ``Characteristic``.
-
-        This method schedules a stream for the session in ``value`` to be start, stopped
-        or reconfigured, depending on the request.
-
-        :param value: base64-encoded selected configuration in TLV format
-        :type value: ``str``
-        """
-        logger.debug("set_selected_stream_config - value - %s", value)
-
-        objs = tlv.decode(value, from_base64=True)
-        if SELECTED_STREAM_CONFIGURATION_TYPES["SESSION"] not in objs:
-            logger.error("Bad request to set selected stream configuration.")
-            return
-
-        session = tlv.decode(objs[SELECTED_STREAM_CONFIGURATION_TYPES["SESSION"]])
-
-        request_type = session[b"\x02"][0]
-        logger.debug("Set stream config request: %d", request_type)
-        if request_type == 1:
-            job = functools.partial(self._start_stream, reconfigure=False)
-        elif request_type == 0:
-            job = self._stop_stream
-        elif request_type == 4:
-            job = functools.partial(self._start_stream, reconfigure=True)
-        else:
-            logger.error("Unknown request type %d", request_type)
-            return
-
-        self.driver.add_job(job, objs)
-
     def set_streaming_available(self, stream_idx):
         """Send an update to the controller that streaming is available."""
         self._streaming_status[stream_idx] = STREAMING_STATUS["AVAILABLE"]
@@ -923,37 +889,6 @@ class Camera(Accessory):
         )
 
         return True
-
-    async def stop_stream(self, session_info):
-        """Stop the stream for the given ``session_id``.
-
-        This method can be implemented if custom stop stream commands are needed. The
-        default implementation gets the ``process`` value from the ``session_info``
-        object and terminates it (assumes it is a ``subprocess.Popen`` object).
-
-        :param session_info: The session info object. Available keys:
-            - id - The session ID.
-        :type session_info: ``dict``
-        """
-        session_id = session_info["id"]
-        ffmpeg_process = session_info.get("process")
-        if ffmpeg_process:
-            logger.info("[%s] Stopping stream.", session_id)
-            try:
-                ffmpeg_process.terminate()
-                async with async_timeout(2.0):
-                    _, stderr = await ffmpeg_process.communicate()
-                logger.debug("Stream command stderr: %s", stderr)
-            except asyncio.TimeoutError:
-                logger.error(
-                    "Timeout while waiting for the stream process "
-                    "to terminate. Trying with kill."
-                )
-                ffmpeg_process.kill()
-                await ffmpeg_process.wait()
-            logger.debug("Stream process stopped.")
-        else:
-            logger.warning("No process for session ID %s", session_id)
 
     async def reconfigure_stream(self, session_info, stream_config):
         """Reconfigure the stream so that it uses the given ``stream_config``.
