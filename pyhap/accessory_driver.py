@@ -923,9 +923,9 @@ class AccessoryDriver:
                 )
 
             if set_result_value is not None and write_response_requested:
-                result = {HAP_REPR_STATUS: set_result, HAP_REPR_VALUE: set_result_value}
-            else:
                 result = {HAP_REPR_STATUS: set_result}
+            else:
+                result = {HAP_REPR_STATUS: set_result, HAP_REPR_VALUE: set_result_value}
 
             results[aid][iid] = result
             char_to_iid[char] = iid
