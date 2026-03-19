@@ -51,7 +51,6 @@ class Loader:
 
     def get_service(self, name):
         """Return new service object."""
-        service_dict = self.serv_types[name].copy()
         if "RequiredCharacteristics" not in service_dict or "UUID" not in service_dict:
             raise KeyError(f"Could not load service {name}!")
         return Service.from_dict(name, service_dict, self)
