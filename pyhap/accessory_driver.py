@@ -538,28 +538,6 @@ class AccessoryDriver:
             self.async_subscribe_client_topic(client, topic, subscribe=False)
         self.prepared_writes.pop(client, None)
 
-    def publish(self, data, sender_client_addr=None, immediate=False):
-        """Publishes an event to the client.
-
-        The publishing occurs only if the current client is subscribed to the topic for
-        the aid and iid contained in the data.
-
-        :param data: The data to publish. It must at least contain the keys "aid" and
-            "iid".
-        :type data: dict
-        """
-        topic = get_topic(data[HAP_REPR_AID], data[HAP_REPR_IID])
-        if topic not in self.topics:
-            return
-
-        if threading.current_thread() == self.tid:
-            self.async_send_event(topic, data, sender_client_addr, immediate)
-            return
-
-        self.loop.call_soon_threadsafe(
-            self.async_send_event, topic, data, sender_client_addr, immediate
-        )
-
     def async_send_event(self, topic, data, sender_client_addr, immediate):
         """Send an event to a client.
 
@@ -764,39 +742,6 @@ class AccessoryDriver:
             util.to_sorted_hap_json(self.get_accessories(include_value=False))
         ).hexdigest()
 
-    def get_accessories(self, include_value: bool = True):
-        """Returns the accessory in HAP format.
-
-        :return: An example HAP representation is:
-
-        .. code-block:: python
-
-           {
-              "accessories": [
-                 "aid": 1,
-                 "services": [
-                    "iid": 1,
-                    "type": ...,
-                    "characteristics": [{
-                       "iid": 2,
-                       "type": ...,
-                       "description": "CurrentTemperature",
-                       ...
-                    }]
-                 ]
-              ]
-           }
-
-        :rtype: dict
-        """
-        hap_rep = self.accessory.to_HAP(include_value=include_value)
-        if not isinstance(hap_rep, list):
-            hap_rep = [
-                hap_rep,
-            ]
-        logger.debug("Get accessories response: %s", hap_rep)
-        return {HAP_REPR_ACCS: hap_rep}
-
     def get_characteristics(self, char_ids):
         """Returns values for the required characteristics.
 
@@ -856,119 +801,6 @@ class AccessoryDriver:
             chars.append(rep)
         logger.debug("Get chars response: %s", chars)
         return {HAP_REPR_CHARS: chars}
-
-    def set_characteristics(self, chars_query, client_addr):
-        """Called from ``HAPServerHandler`` when iOS configures the characteristics.
-
-        :param chars_query: A configuration query. For example:
-
-        .. code-block:: python
-
-           {
-              "characteristics": [{
-                 "aid": 1,
-                 "iid": 2,
-                 "value": False, # Value to set
-                 "ev": True # (Un)subscribe for events from this characteristics.
-                 "r": True # Request write response
-              }]
-           }
-
-        :type chars_query: dict
-        """
-        # TODO: Add support for chars that do no support notifications.
-
-        queries: List[Dict[str, Any]] = chars_query[HAP_REPR_CHARS]
-
-        self._notify(queries, client_addr)
-
-        updates_by_accessories_services: Dict[
-            Accessory, Dict[Service, Dict[Characteristic, Any]]
-        ] = defaultdict(lambda: defaultdict(dict))
-        results: Dict[int, Dict[int, Dict[str, Any]]] = defaultdict(
-            lambda: defaultdict(dict)
-        )
-        char_to_iid: Dict[Characteristic, int] = {}
-
-        expired = False
-        if HAP_REPR_PID in chars_query:
-            pid = chars_query[HAP_REPR_PID]
-            expire_time = self.prepared_writes.get(client_addr, {}).pop(pid, None)
-            expired = expire_time is None or time.time() > expire_time
-
-        primary_accessory = self.accessory
-        primary_aid = primary_accessory.aid
-
-        for query in queries:
-            if HAP_REPR_VALUE not in query and not expired:
-                continue
-
-            aid = query[HAP_REPR_AID]
-            iid = query[HAP_REPR_IID]
-            value = query.get(HAP_REPR_VALUE)
-            write_response_requested = query.get(HAP_REPR_WRITE_RESPONSE, False)
-
-            if aid == primary_aid:
-                acc = primary_accessory
-            else:
-                acc = self.accessory.accessories.get(aid)
-            char = acc.get_characteristic(aid, iid)
-
-            set_result = HAP_SERVER_STATUS.INVALID_VALUE_IN_REQUEST
-            set_result_value = None
-
-            if value is not None:
-                set_result, set_result_value = _wrap_char_setter(
-                    char, value, client_addr
-                )
-
-            if set_result_value is not None and write_response_requested:
-                result = {HAP_REPR_STATUS: set_result, HAP_REPR_VALUE: set_result_value}
-            else:
-                result = {HAP_REPR_STATUS: set_result}
-
-            results[aid][iid] = result
-            char_to_iid[char] = iid
-            service = char.service
-            updates_by_accessories_services[acc][service][char] = value
-
-        # Proccess accessory and service level setter callbacks
-        for acc, updates_by_service in updates_by_accessories_services.items():
-            aid = acc.aid
-            aid_results = results[aid]
-
-            # Accessory level setter callbacks
-            acc_set_result = None
-            if acc.setter_callback:
-                acc_set_result = _wrap_acc_setter(acc, updates_by_service, client_addr)
-
-            # Service level setter callbacks
-            for service, chars in updates_by_service.items():
-                char_set_result = None
-                if service.setter_callback:
-                    char_set_result = _wrap_service_setter(service, chars, client_addr)
-                set_result = char_set_result or acc_set_result
-
-                if not set_result:
-                    continue
-
-                for char in chars:
-                    aid_results[char_to_iid[char]][HAP_REPR_STATUS] = set_result
-
-        characteristics = []
-        nonempty_results_exist = False
-        for aid, iid_results in results.items():
-            for iid, result in iid_results.items():
-                result[HAP_REPR_AID] = aid
-                result[HAP_REPR_IID] = iid
-                characteristics.append(result)
-                if (
-                    result[HAP_REPR_STATUS] != HAP_SERVER_STATUS.SUCCESS
-                    or HAP_REPR_VALUE in result
-                ):
-                    nonempty_results_exist = True
-
-        return {HAP_REPR_CHARS: characteristics} if nonempty_results_exist else None
 
     def prepare(self, prepare_query, client_addr):
         """Called from ``HAPServerHandler`` when iOS wants to prepare a write.
