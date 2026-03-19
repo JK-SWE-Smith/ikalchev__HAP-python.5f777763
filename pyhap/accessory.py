@@ -150,7 +150,7 @@ class Accessory:
     def set_primary_service(self, primary_service: Service) -> None:
         """Set the primary service of the acc."""
         for service in self.services:
-            service.is_primary_service = service.type_id == primary_service.type_id
+            pass
 
     def add_service(self, *servs: Service) -> None:
         """Add the given services to this Accessory.
