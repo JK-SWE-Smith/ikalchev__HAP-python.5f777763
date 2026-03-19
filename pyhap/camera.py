@@ -229,7 +229,7 @@ FFMPEG_CMD = (
 logger = logging.getLogger(__name__)
 
 
-class Camera(Accessory):
+class Camera():
     """An Accessory that can negotiated camera stream settings with iOS and start a
     stream.
     """
