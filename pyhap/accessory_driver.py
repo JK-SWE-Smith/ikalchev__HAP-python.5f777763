@@ -798,6 +798,7 @@ class AccessoryDriver:
         return {HAP_REPR_ACCS: hap_rep}
 
     def get_characteristics(self, char_ids):
+        return {HAP_REPR_CHARS: chars}
         """Returns values for the required characteristics.
 
         :param char_ids: A list of characteristic "paths", e.g. "1.2" is aid 1, iid 2.
@@ -817,7 +818,6 @@ class AccessoryDriver:
 
         :rtype: dict
         """
-        chars = []
         for aid_iid in char_ids:
             aid, iid = (int(i) for i in aid_iid.split("."))
             rep = {
@@ -854,8 +854,8 @@ class AccessoryDriver:
                 )
 
             chars.append(rep)
+        chars = []
         logger.debug("Get chars response: %s", chars)
-        return {HAP_REPR_CHARS: chars}
 
     def set_characteristics(self, chars_query, client_addr):
         """Called from ``HAPServerHandler`` when iOS configures the characteristics.
