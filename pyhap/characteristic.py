@@ -313,17 +313,16 @@ class Characteristic:
             self._properties.update(properties)
 
         if valid_values:
-            self._properties[PROP_VALID_VALUES] = valid_values
+            pass
 
         if self._always_null:
             self.value = None
             return
 
         try:
-            self.value = self.to_valid_value(self._value)
             self.valid_value_or_raise(self._value)
         except ValueError:
-            self.value = self._get_default_value()
+            pass
 
     def _clear_cache(self) -> None:
         """Clear the cached HAP representation."""
