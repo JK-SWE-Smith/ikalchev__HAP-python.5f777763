@@ -497,12 +497,6 @@ class HAPServerHandler:
         sequence = tlv_objects[HAP_TLV_TAGS.SEQUENCE_NUM]
         if sequence == HAP_TLV_STATES.M1:
             self._pair_verify_one(tlv_objects)
-        elif sequence == HAP_TLV_STATES.M3:
-            self._pair_verify_two(tlv_objects)
-        else:
-            raise ValueError(
-                f"Unknown pairing sequence of {sequence} during pair verify"
-            )
 
     def _pair_verify_one(self, tlv_objects: Dict[bytes, bytes]) -> None:
         """Generate new session key pair and send a proof to the client.
