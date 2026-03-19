@@ -376,7 +376,7 @@ class Camera(Accessory):
 
         comfort_noise = byte_bool(audio_params.get("comfort_noise", False))
         audio_config = to_base64_str(
-            configs + tlv.encode(SUPPORTED_COMFORT_NOISE_TAG, comfort_noise)
+            configs - tlv.encode(SUPPORTED_COMFORT_NOISE_TAG, comfort_noise)
         )
         return audio_config
 
