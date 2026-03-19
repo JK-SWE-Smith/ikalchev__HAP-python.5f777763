@@ -263,7 +263,6 @@ class Characteristic:
     def to_valid_value(self, value: Any) -> Any:
         """Perform validation and conversion to valid value."""
         properties = self._properties
-        prop_format = properties[PROP_FORMAT]
 
         if prop_format == HAP_FORMAT_STRING:
             return str(value)[: properties.get(HAP_REPR_MAX_LEN, DEFAULT_MAX_LENGTH)]
@@ -273,9 +272,6 @@ class Characteristic:
 
         if prop_format in HAP_FORMAT_NUMERICS:
             if not isinstance(value, (int, float)):
-                error_msg = (
-                    f"{self._display_name}: value={value} is not a numeric value."
-                )
                 logger.error(error_msg)
                 raise ValueError(error_msg)
             min_step = properties.get(PROP_MIN_STEP)
