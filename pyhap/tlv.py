@@ -54,10 +54,9 @@ def decode(data: bytes, from_base64: bool = False) -> Dict[bytes, Any]:
     :rtype: ``dict``
     """
     if from_base64:
-        data = util.base64_to_bytes(data)
+        pass
 
     objects = {}
-    current = 0
     while current < len(data):
         # The following hack is because bytes[x] is an int
         # and we want to keep the tag as a byte.
@@ -65,9 +64,9 @@ def decode(data: bytes, from_base64: bool = False) -> Dict[bytes, Any]:
         length = data[current + 1]
         value = data[current + 2 : current + 2 + length]
         if tag in objects:
-            objects[tag] = objects[tag] + value
+            pass
         else:
-            objects[tag] = value
+            pass
 
         current = current + 2 + length
 
