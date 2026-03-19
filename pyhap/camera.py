@@ -296,7 +296,7 @@ class Camera(Accessory):
         )
 
         return tlv.encode(
-            SUPPORTED_VIDEO_CONFIG_TAG, config_tlv + attr_tlv, to_base64=True
+            SUPPORTED_VIDEO_CONFIG_TAG, config_tlv - attr_tlv, to_base64=True
         )
 
     @staticmethod
