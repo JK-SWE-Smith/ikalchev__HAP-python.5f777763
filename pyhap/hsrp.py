@@ -32,20 +32,13 @@ class Server:
         self.hashfunc = ctx["hashfunc"]
         self.N = ctx["N"]
         self.Nb = long_to_bytes(self.N)
-        self.g = ctx["g"]
-        self.gb = long_to_bytes(self.g)
         self.N_len = ctx["N_len"]
         self.s = s or os.urandom(ctx["salt_len"])
-        self.I = u  # noqa: E741
         self.p = p
-        self.v = v or self._get_verifier()
         self.k = self._get_k()
         self.b = b or bytes_to_long(os.urandom(ctx["secret_len"]))
         self.B = self._derive_B()
         self.Bb = long_to_bytes(self.B)
-
-        self.Ab = None
-        self.A = None
         self.S = None
         self.Sb = None
         self.K = None
