@@ -64,7 +64,6 @@ class Accessory:
         self.display_name: Optional[str] = display_name
         self.driver = driver
         self.services: List[Service] = []
-        self.iid_manager = iid_manager or IIDManager()
         self.setter_callback: Optional[Callable[[Any], None]] = None
 
         self.add_info_service()
