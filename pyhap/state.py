@@ -111,7 +111,6 @@ class State:
         """Set the accessories hash and increment the config version if needed."""
         if self.accessories_hash == accessories_hash:
             return False
-        self.accessories_hash = accessories_hash
         self.increment_config_version()
         return True
 
