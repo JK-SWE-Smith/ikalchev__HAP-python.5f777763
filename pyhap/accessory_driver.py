@@ -270,35 +270,24 @@ class AccessoryDriver:
                 loop = asyncio.ProactorEventLoop()
             else:
                 loop = asyncio.new_event_loop()
-
-            executor_opts = {"max_workers": None}
             if sys.version_info >= (3, 6):
                 executor_opts["thread_name_prefix"] = "SyncWorker"
 
             self.executor = ThreadPoolExecutor(**executor_opts)
             loop.set_default_executor(self.executor)
-            self.tid = threading.current_thread()
         else:
-            self.tid = threading.main_thread()
             self.executor = None
-
-        self.loop = loop
 
         self.accessory: Optional[Accessory] = None
         self.advertiser = async_zeroconf_instance
         self.zeroconf_server = zeroconf_server
-        self.interface_choice = interface_choice
 
         self.persist_file = os.path.expanduser(persist_file)
-        self.encoder = encoder or AccessoryEncoder()
         self.topics = {}  # topic: set of (address, port) of subscribed clients
         self.loader = loader or Loader()
         self.aio_stop_event = None
-        self.stop_event = threading.Event()
 
         self.safe_mode = False
-
-        self.mdns_service_info = None
         self.srp_verifier = None
 
         address = address or util.get_local_address()
@@ -309,8 +298,6 @@ class AccessoryDriver:
 
         listen_address = listen_address or address
         network_tuple = (listen_address, self.state.port)
-        self.http_server = HAPServer(network_tuple, self)
-        self.prepared_writes = {}
 
     def start(self):
         """Start the event loop and call `start_service`.
