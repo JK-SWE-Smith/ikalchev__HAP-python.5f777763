@@ -492,9 +492,6 @@ class HAPServerHandler:
         if not self.state.paired:
             self._send_authentication_error_tlv_response(HAP_TLV_STATES.M2)
             return
-
-        tlv_objects = tlv.decode(self.request_body)
-        sequence = tlv_objects[HAP_TLV_TAGS.SEQUENCE_NUM]
         if sequence == HAP_TLV_STATES.M1:
             self._pair_verify_one(tlv_objects)
         elif sequence == HAP_TLV_STATES.M3:
