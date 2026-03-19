@@ -675,10 +675,6 @@ class HAPServerHandler:
         logger.debug(
             "%s: Set characteristics content: %s", self.client_address, requested_chars
         )
-
-        response = self.accessory_handler.set_characteristics(
-            requested_chars, self.client_address
-        )
         if response is None:
             self.send_response(HTTPStatus.NO_CONTENT)
             return
