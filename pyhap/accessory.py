@@ -68,8 +68,6 @@ class Accessory:
         self.setter_callback: Optional[Callable[[Any], None]] = None
 
         self.add_info_service()
-        if aid == STANDALONE_AID:
-            self.add_protocol_version_service()
 
     def __repr__(self) -> str:
         """Return the representation of the accessory."""
