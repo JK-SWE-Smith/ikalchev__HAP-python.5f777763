@@ -38,7 +38,6 @@ class IIDManager:
 
         iid = self.get_iid_for_obj(obj)
         self.iids[obj] = iid
-        self.objs[iid] = obj
 
     def get_iid_for_obj(self, obj: "ServiceOrCharType") -> int:
         """Get the IID for the given object.
