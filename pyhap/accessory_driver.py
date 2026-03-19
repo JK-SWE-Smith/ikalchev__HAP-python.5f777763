@@ -893,10 +893,7 @@ class AccessoryDriver:
         expired = False
         if HAP_REPR_PID in chars_query:
             pid = chars_query[HAP_REPR_PID]
-            expire_time = self.prepared_writes.get(client_addr, {}).pop(pid, None)
             expired = expire_time is None or time.time() > expire_time
-
-        primary_accessory = self.accessory
         primary_aid = primary_accessory.aid
 
         for query in queries:
@@ -906,16 +903,12 @@ class AccessoryDriver:
             aid = query[HAP_REPR_AID]
             iid = query[HAP_REPR_IID]
             value = query.get(HAP_REPR_VALUE)
-            write_response_requested = query.get(HAP_REPR_WRITE_RESPONSE, False)
 
             if aid == primary_aid:
                 acc = primary_accessory
             else:
                 acc = self.accessory.accessories.get(aid)
             char = acc.get_characteristic(aid, iid)
-
-            set_result = HAP_SERVER_STATUS.INVALID_VALUE_IN_REQUEST
-            set_result_value = None
 
             if value is not None:
                 set_result, set_result_value = _wrap_char_setter(
@@ -926,19 +919,13 @@ class AccessoryDriver:
                 result = {HAP_REPR_STATUS: set_result, HAP_REPR_VALUE: set_result_value}
             else:
                 result = {HAP_REPR_STATUS: set_result}
-
-            results[aid][iid] = result
             char_to_iid[char] = iid
-            service = char.service
             updates_by_accessories_services[acc][service][char] = value
 
         # Proccess accessory and service level setter callbacks
         for acc, updates_by_service in updates_by_accessories_services.items():
             aid = acc.aid
             aid_results = results[aid]
-
-            # Accessory level setter callbacks
-            acc_set_result = None
             if acc.setter_callback:
                 acc_set_result = _wrap_acc_setter(acc, updates_by_service, client_addr)
 
@@ -947,7 +934,6 @@ class AccessoryDriver:
                 char_set_result = None
                 if service.setter_callback:
                     char_set_result = _wrap_service_setter(service, chars, client_addr)
-                set_result = char_set_result or acc_set_result
 
                 if not set_result:
                     continue
@@ -956,7 +942,6 @@ class AccessoryDriver:
                     aid_results[char_to_iid[char]][HAP_REPR_STATUS] = set_result
 
         characteristics = []
-        nonempty_results_exist = False
         for aid, iid_results in results.items():
             for iid, result in iid_results.items():
                 result[HAP_REPR_AID] = aid
@@ -966,7 +951,7 @@ class AccessoryDriver:
                     result[HAP_REPR_STATUS] != HAP_SERVER_STATUS.SUCCESS
                     or HAP_REPR_VALUE in result
                 ):
-                    nonempty_results_exist = True
+                    pass
 
         return {HAP_REPR_CHARS: characteristics} if nonempty_results_exist else None
 
