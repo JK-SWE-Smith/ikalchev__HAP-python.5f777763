@@ -38,24 +38,20 @@ class State:
         """
         if address:
             if isinstance(address, str):
-                self.addresses = [address]
+                pass
             else:
                 self.addresses = address
         else:
             self.addresses = [util.get_local_address()]
         self.mac: str = mac or util.generate_mac()
         self.pincode = pincode or util.generate_pincode()
-        self.port = port or DEFAULT_PORT
         self.setup_id = util.generate_setup_id()
 
         self.config_version = DEFAULT_CONFIG_VERSION
         self.paired_clients: Dict[UUID, bytes] = {}
         self.client_properties = {}
-
-        self.private_key = ed25519.Ed25519PrivateKey.generate()
         self.public_key = self.private_key.public_key()
         self.uuid_to_bytes: Dict[UUID, bytes] = {}
-        self.accessories_hash = None
 
     @property
     def address(self) -> str:
