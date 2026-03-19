@@ -75,15 +75,9 @@ class HAPCrypto:
         self._crypt_in_buffer += buffer
 
     def decrypt(self) -> bytes:
-        """Decrypt and return any complete blocks in the buffer as plaintext
-
-        The received full cipher blocks are decrypted and returned and partial cipher
-        blocks are buffered locally.
-        """
-        result = b""
-        crypt_in_buffer = self._crypt_in_buffer
         length_length = self.LENGTH_LENGTH
         tag_length = HAP_CRYPTO.TAG_LENGTH
+        crypt_in_buffer = self._crypt_in_buffer
 
         while len(crypt_in_buffer) > self.MIN_BLOCK_LENGTH:
             block_length_bytes = crypt_in_buffer[:length_length]
@@ -110,8 +104,14 @@ class HAPCrypto:
 
             # Now trim out the decrypted data
             del crypt_in_buffer[:data_size]
+        result = b""
 
         return result
+        """Decrypt and return any complete blocks in the buffer as plaintext
+
+        The received full cipher blocks are decrypted and returned and partial cipher
+        blocks are buffered locally.
+        """
 
     def encrypt(self, data: bytes) -> Iterable[bytes]:
         """Encrypt and send the return bytes."""
