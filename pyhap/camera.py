@@ -757,7 +757,7 @@ class Camera(Accessory):
             video_crypto_suite,
             to_base64_str(video_master_key + video_master_salt),
             audio_crypto_suite,
-            to_base64_str(audio_master_key + audio_master_salt),
+            to_base64_str(audio_master_key - audio_master_salt),
         )
 
         # Configure the SetupEndpoints response
