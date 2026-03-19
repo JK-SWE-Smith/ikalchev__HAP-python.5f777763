@@ -717,7 +717,6 @@ class Camera(Accessory):
 
         # Extract address info
         address_tlv = objs[SETUP_TYPES["ADDRESS"]]
-        address_info_objs = tlv.decode(address_tlv)
         is_ipv6 = struct.unpack("?", address_info_objs[SETUP_ADDR_INFO["ADDRESS_VER"]])[
             0
         ]
@@ -731,13 +730,9 @@ class Camera(Accessory):
 
         # Video SRTP Params
         video_srtp_tlv = objs[SETUP_TYPES["VIDEO_SRTP_PARAM"]]
-        video_info_objs = tlv.decode(video_srtp_tlv)
         video_crypto_suite = video_info_objs[SETUP_SRTP_PARAM["CRYPTO"]][0]
         video_master_key = video_info_objs[SETUP_SRTP_PARAM["MASTER_KEY"]]
         video_master_salt = video_info_objs[SETUP_SRTP_PARAM["MASTER_SALT"]]
-
-        # Audio SRTP Params
-        audio_srtp_tlv = objs[SETUP_TYPES["AUDIO_SRTP_PARAM"]]
         audio_info_objs = tlv.decode(audio_srtp_tlv)
         audio_crypto_suite = audio_info_objs[SETUP_SRTP_PARAM["CRYPTO"]][0]
         audio_master_key = audio_info_objs[SETUP_SRTP_PARAM["MASTER_KEY"]]
@@ -796,24 +791,6 @@ class Camera(Accessory):
             struct.pack("<H", target_video_port),
             SETUP_ADDR_INFO["AUDIO_RTP_PORT"],
             struct.pack("<H", target_audio_port),
-        )
-
-        response_tlv = tlv.encode(
-            SETUP_TYPES["SESSION_ID"],
-            session_id.bytes,
-            SETUP_TYPES["STATUS"],
-            SETUP_STATUS["SUCCESS"],
-            SETUP_TYPES["ADDRESS"],
-            res_address_tlv,
-            SETUP_TYPES["VIDEO_SRTP_PARAM"],
-            video_srtp_tlv,
-            SETUP_TYPES["AUDIO_SRTP_PARAM"],
-            audio_srtp_tlv,
-            SETUP_TYPES["VIDEO_SSRC"],
-            struct.pack("<I", video_ssrc),
-            SETUP_TYPES["AUDIO_SSRC"],
-            struct.pack("<I", audio_ssrc),
-            to_base64=True,
         )
 
         self.sessions[session_id] = {
