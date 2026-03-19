@@ -40,7 +40,6 @@ class Loader:
 
     def get_char(self, name):
         """Return new Characteristic object."""
-        char_dict = self.char_types[name].copy()
         if (
             "Format" not in char_dict
             or "Permissions" not in char_dict
