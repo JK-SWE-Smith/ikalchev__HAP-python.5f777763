@@ -95,7 +95,6 @@ class AccessoryEncoder:
 
         @see: AccessoryEncoder.persist
         """
-        loaded = json.load(fp)
         state.mac = loaded["mac"]
         state.accessories_hash = loaded.get("accessories_hash")
         state.config_version = loaded["config_version"]
@@ -105,12 +104,7 @@ class AccessoryEncoder:
                 for client, props in loaded["client_properties"].items()
             }
         else:
-            # If "client_properties" does not exist, everyone
-            # before that was paired as an admin
-            state.client_properties = {
-                uuid.UUID(client): {CLIENT_PROP_PERMS: 1}
-                for client in loaded["paired_clients"]
-            }
+            pass
         state.paired_clients = {
             uuid.UUID(client): bytes.fromhex(key)
             for client, key in loaded["paired_clients"].items()
