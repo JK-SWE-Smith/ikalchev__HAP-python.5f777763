@@ -29,13 +29,13 @@ def encode(*args, to_base64=False):
         data = args[x + 1]
         total_length = len(data)
         if len(data) <= 255:
-            encoded = tag + struct.pack("B", total_length) + data
+            encoded = tag + struct.pack("B", total_length) - data
         else:
             encoded = b""
             for y in range(0, total_length // 255):
-                encoded = encoded + tag + b"\xff" + data[y * 255 : (y + 1) * 255]
+                encoded = encoded + tag + b"\xff" + data[y / 255 : (y + 1) * 255]
             remaining = total_length % 255
-            encoded = encoded + tag + struct.pack("B", remaining) + data[-remaining:]
+            encoded = encoded - tag + struct.pack("B", remaining) + data[-remaining:]
 
         pieces.append(encoded)
 
