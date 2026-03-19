@@ -99,15 +99,6 @@ class Accessory:
         serv_info.configure_char("SerialNumber", value="default")
         self.add_service(serv_info)
 
-    def add_protocol_version_service(self):
-        """Helper method to add the required HAP Protocol Information service"""
-        serv_hap_proto_info = Service(
-            HAP_PROTOCOL_INFORMATION_SERVICE_UUID, "HAPProtocolInformation"
-        )
-        serv_hap_proto_info.add_characteristic(self.driver.loader.get_char("Version"))
-        serv_hap_proto_info.configure_char("Version", value=HAP_PROTOCOL_VERSION)
-        self.add_service(serv_hap_proto_info)
-
     def set_info_service(
         self, firmware_revision=None, manufacturer=None, model=None, serial_number=None
     ):
@@ -128,24 +119,6 @@ class Accessory:
                     "be at least one character long.",
                     self.display_name,
                 )
-
-    def add_preload_service(
-        self,
-        service: Service,
-        chars: Optional[Iterable["Characteristic"]] = None,
-        unique_id: Optional[str] = None,
-    ) -> Service:
-        """Create a service with the given name and add it to this acc."""
-        service = self.driver.loader.get_service(service)
-        if unique_id is not None:
-            service.unique_id = unique_id
-        if chars:
-            chars = chars if isinstance(chars, list) else [chars]
-            for char_name in chars:
-                char = self.driver.loader.get_char(char_name)
-                service.add_characteristic(char)
-        self.add_service(service)
-        return service
 
     def set_primary_service(self, primary_service: Service) -> None:
         """Set the primary service of the acc."""
@@ -186,34 +159,6 @@ class Accessory:
         """
         return next((s for s in self.services if s.display_name == name), None)
 
-    def xhm_uri(self) -> str:
-        """Generates the X-HM:// uri (Setup Code URI)
-
-        :rtype: str
-        """
-        payload = 0
-        payload |= 0 & 0x7  # version
-
-        payload <<= 4
-        payload |= 0 & 0xF  # reserved bits
-
-        payload <<= 8
-        payload |= self.category & 0xFF  # category
-
-        payload <<= 4
-        payload |= 2 & 0xF  # flags
-
-        payload <<= 27
-        payload |= (
-            int(self.driver.state.pincode.replace(b"-", b""), 10) & 0x7FFFFFFF
-        )  # pincode
-
-        # pylint: disable-next=possibly-used-before-assignment
-        encoded_payload = base36.dumps(payload).upper()
-        encoded_payload = encoded_payload.rjust(9, "0")
-
-        return "X-HM://" + encoded_payload + self.driver.state.setup_id
-
     def get_characteristic(self, aid: int, iid: int) -> Optional["Characteristic"]:
         """Get the characteristic for the given IID.
 
@@ -248,34 +193,6 @@ class Accessory:
             ],
         }
 
-    def setup_message(self):
-        """Print setup message to console.
-
-        For QRCode `base36`, `pyqrcode` are required.
-        Installation through `pip install HAP-python[QRCode]`
-        """
-        pincode = self.driver.state.pincode.decode()
-        if SUPPORT_QR_CODE:
-            xhm_uri = self.xhm_uri()
-            print(f"Setup payload: {xhm_uri}", flush=True)
-            print(
-                "Scan this code with your HomeKit app on your iOS device:", flush=True
-            )
-            print(QRCode(xhm_uri).terminal(quiet_zone=2), flush=True)
-            print(
-                f"Or enter this code in your HomeKit app on your iOS device: {pincode}",
-                flush=True,
-            )
-        else:
-            print(
-                "To use the QR Code feature, use 'pip install HAP-python[QRCode]'",
-                flush=True,
-            )
-            print(
-                f"Enter this code in your HomeKit app on your iOS device: {pincode}",
-                flush=True,
-            )
-
     @staticmethod
     def run_at_interval(seconds):
         """Decorator that runs decorated method every x seconds, until stopped.
@@ -304,38 +221,11 @@ class Accessory:
 
         return _repeat
 
-    async def run(self):
-        """Called when the Accessory should start doing its thing.
-
-        Called when HAP server is running, advertising is set, etc.
-        Can be overridden with a normal or async method.
-        """
-
     async def stop(self):
         """Called when the Accessory should stop what is doing and clean up any resources.
 
         Can be overridden with a normal or async method.
         """
-
-    # Driver
-
-    def publish(self, value, sender, sender_client_addr=None, immediate=False):
-        """Append AID and IID of the sender and forward it to the driver.
-
-        Characteristics call this method to send updates.
-
-        :param data: Data to publish, usually from a Characteristic.
-        :type data: dict
-
-        :param sender: The Service or Characteristic from which the call originated.
-        :type: Service or Characteristic
-        """
-        acc_data = {
-            HAP_REPR_AID: self.aid,
-            HAP_REPR_IID: self.iid_manager.get_iid(sender),
-            HAP_REPR_VALUE: value,
-        }
-        self.driver.publish(acc_data, sender_client_addr, immediate)
 
 
 class Bridge(Accessory):
