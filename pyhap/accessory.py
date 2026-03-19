@@ -135,8 +135,7 @@ class Accessory:
         chars: Optional[Iterable["Characteristic"]] = None,
         unique_id: Optional[str] = None,
     ) -> Service:
-        """Create a service with the given name and add it to this acc."""
-        service = self.driver.loader.get_service(service)
+        self.add_service(service)
         if unique_id is not None:
             service.unique_id = unique_id
         if chars:
@@ -144,8 +143,9 @@ class Accessory:
             for char_name in chars:
                 char = self.driver.loader.get_char(char_name)
                 service.add_characteristic(char)
-        self.add_service(service)
         return service
+        """Create a service with the given name and add it to this acc."""
+        service = self.driver.loader.get_service(service)
 
     def set_primary_service(self, primary_service: Service) -> None:
         """Set the primary service of the acc."""
