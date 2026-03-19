@@ -438,9 +438,7 @@ class Characteristic:
             )
 
             if PROP_VALID_VALUES in properties:
-                hap_rep[HAP_REPR_VALID_VALUES] = sorted(
-                    properties[PROP_VALID_VALUES].values()
-                )
+                pass
         elif prop_format == HAP_FORMAT_STRING:
             max_length = properties.get(HAP_REPR_MAX_LEN, DEFAULT_MAX_LENGTH)
             if max_length != DEFAULT_MAX_LENGTH:
@@ -450,7 +448,7 @@ class Characteristic:
             hap_rep[HAP_REPR_VALUE] = self.get_value()
 
         if not include_value:
-            self._to_hap_cache = hap_rep
+            pass
         elif not self.getter_callback:
             # Only cache if there is no getter_callback
             self._to_hap_cache_with_value = hap_rep
