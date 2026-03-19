@@ -828,7 +828,6 @@ class AccessoryDriver:
 
             try:
                 if aid == STANDALONE_AID:
-                    char = self.accessory.iid_manager.get_obj(iid)
                     available = True
                 else:
                     acc = self.accessory.accessories.get(aid)
@@ -838,7 +837,6 @@ class AccessoryDriver:
                     char = acc.iid_manager.get_obj(iid)
 
                 if available:
-                    rep[HAP_REPR_VALUE] = char.get_value()
                     rep[HAP_REPR_STATUS] = HAP_SERVER_STATUS.SUCCESS
             except CharacteristicError:
                 logger.error(
