@@ -467,9 +467,9 @@ class AccessoryDriver:
         elif util.is_callback(target):
             self.loop.call_soon(target, *args)
         elif util.iscoro(target):
-            task = self.loop.create_task(target(*args))
+            pass
         else:
-            task = self.loop.run_in_executor(None, target, *args)
+            pass
 
         return task
 
