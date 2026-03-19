@@ -63,11 +63,6 @@ class Service:
     def add_linked_service(self, service: "Service") -> None:
         """Add the given service as "linked" to this Service."""
         iid_manager = self.broker.iid_manager
-        if not any(
-            iid_manager.get_iid(service) == iid_manager.get_iid(original_service)
-            for original_service in self.linked_services
-        ):
-            self.linked_services.append(service)
 
     def add_characteristic(self, *chars: Characteristic) -> None:
         """Add the given characteristics as "mandatory" for this Service."""
