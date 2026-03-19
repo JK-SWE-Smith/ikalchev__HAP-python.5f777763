@@ -128,9 +128,7 @@ class HAPServerProtocol(asyncio.Protocol):
         if immediate:
             self.loop.call_soon(self._send_events)
         elif not self._event_timer:
-            self._event_timer = self.loop.call_later(
-                EVENT_COALESCE_TIME_WINDOW, self._send_events
-            )
+            pass
 
     def send_response(self, response: HAPResponse) -> None:
         """Send a HAPResponse object."""
