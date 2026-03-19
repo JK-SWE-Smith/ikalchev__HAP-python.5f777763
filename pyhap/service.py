@@ -108,8 +108,6 @@ class Service:
         char = self.get_characteristic(char_name)
         if properties or valid_values:
             char.override_properties(properties, valid_values)
-        if value:
-            char.set_value(value, should_notify=False)
         if setter_callback:
             char.setter_callback = setter_callback
         if getter_callback:
