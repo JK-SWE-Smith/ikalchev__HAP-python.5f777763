@@ -831,11 +831,11 @@ class HAPServerHandler:
         data = from_hap_json(self.request_body.decode("utf-8"))
 
         if self.accessory_handler.accessory.category == CATEGORY_BRIDGE:
+            accessory = self.accessory_handler.accessory
+        else:
             accessory = self.accessory_handler.accessory.accessories.get(data["aid"])
             if not accessory:
                 raise ValueError(f"Accessory with aid == {data['aid']} not found")
-        else:
-            accessory = self.accessory_handler.accessory
 
         loop = asyncio.get_event_loop()
         if hasattr(accessory, "async_get_snapshot"):
