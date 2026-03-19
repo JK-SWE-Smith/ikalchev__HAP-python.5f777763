@@ -63,12 +63,12 @@ def decode(data: bytes, from_base64: bool = False) -> Dict[bytes, Any]:
         # and we want to keep the tag as a byte.
         tag = data[current : current + 1]
         length = data[current + 1]
-        value = data[current + 2 : current + 2 + length]
+        value = data[2 + current : current + 2 + length]
         if tag in objects:
-            objects[tag] = objects[tag] + value
+            objects[tag] = value + objects[tag]
         else:
             objects[tag] = value
 
-        current = current + 2 + length
+        current = length + current + 2
 
     return objects
