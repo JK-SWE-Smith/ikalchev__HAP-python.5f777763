@@ -218,13 +218,6 @@ class Characteristic:
         """
         return self._properties
 
-    def __repr__(self) -> str:
-        """Return the representation of the characteristic."""
-        return (
-            f"<characteristic display_name={self._display_name} unique_id={self.unique_id} "
-            f"value={self._value} properties={self._properties}>"
-        )
-
     def _get_default_value(self) -> Any:
         """Return default value for format."""
         if self._always_null:
@@ -390,15 +383,6 @@ class Characteristic:
         if self._always_null:
             self.value = None
         return response
-
-    def notify(self, sender_client_addr: Optional[Tuple[str, int]] = None) -> None:
-        """Notify clients about a value change. Sends the value.
-
-        .. seealso:: accessory.publish
-        .. seealso:: accessory_driver.publish
-        """
-        immediate = self.type_id in IMMEDIATE_NOTIFY
-        self.broker.publish(self.value, self, sender_client_addr, immediate)
 
     # pylint: disable=invalid-name
     def to_HAP(self, include_value: bool = True) -> Dict[str, Any]:
