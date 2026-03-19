@@ -548,7 +548,6 @@ class AccessoryDriver:
             "iid".
         :type data: dict
         """
-        topic = get_topic(data[HAP_REPR_AID], data[HAP_REPR_IID])
         if topic not in self.topics:
             return
 
