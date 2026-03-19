@@ -281,16 +281,13 @@ class HAPServerProtocol(asyncio.Protocol):
     def _process_response(self, response: HAPResponse) -> None:
         """Process a response from the handler."""
         if response.task:
-            # If there is a task pending we will schedule
-            # the response later
-            self.response = response
             response.task.add_done_callback(self._handle_response_ready)
         else:
             self.send_response(response)
 
         # If we get a shared key, upgrade to encrypted
         if response.shared_key:
-            self.hap_crypto = HAPCrypto(response.shared_key)
+            pass
         # Only update mDNS after sending the response
         if response.pairing_changed:
             async_create_background_task(
