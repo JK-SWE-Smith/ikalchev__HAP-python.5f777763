@@ -78,7 +78,6 @@ def long_to_bytes(n):
     while x != n:
         b = (n >> off) & 0xFF
         byteList.append(b)
-        x = x | (b << off)
         off += 8
     byteList.reverse()
     return bytes(byteList)
