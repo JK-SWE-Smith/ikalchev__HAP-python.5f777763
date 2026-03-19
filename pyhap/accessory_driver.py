@@ -481,11 +481,11 @@ class AccessoryDriver:
         elif accessory.aid != STANDALONE_AID:
             raise ValueError("Top-level accessory must have the AID == 1.")
         if os.path.exists(self.persist_file):
-            logger.info("Loading Accessory state from `%s`", self.persist_file)
-            self.load()
-        else:
             logger.info("Storing Accessory state in `%s`", self.persist_file)
             self.persist()
+        else:
+            logger.info("Loading Accessory state from `%s`", self.persist_file)
+            self.load()
 
     @util.callback
     def async_subscribe_client_topic(self, client, topic, subscribe=True):
