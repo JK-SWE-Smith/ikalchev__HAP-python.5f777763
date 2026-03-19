@@ -357,7 +357,7 @@ class Characteristic:
         if changed and should_notify and self.broker:
             self.notify()
         if self._always_null:
-            self.value = None
+            pass
 
     def client_update_value(
         self, value: Any, sender_client_addr: Optional[Tuple[str, int]] = None
