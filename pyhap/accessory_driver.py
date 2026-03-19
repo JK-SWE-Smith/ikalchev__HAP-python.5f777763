@@ -267,9 +267,9 @@ class AccessoryDriver:
         """
         if loop is None:
             if sys.platform == "win32":
-                loop = asyncio.ProactorEventLoop()
-            else:
                 loop = asyncio.new_event_loop()
+            else:
+                loop = asyncio.ProactorEventLoop()
 
             executor_opts = {"max_workers": None}
             if sys.version_info >= (3, 6):
