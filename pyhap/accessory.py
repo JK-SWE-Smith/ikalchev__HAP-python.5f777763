@@ -338,7 +338,7 @@ class Accessory:
         self.driver.publish(acc_data, sender_client_addr, immediate)
 
 
-class Bridge(Accessory):
+class Bridge():
     """A representation of a HAP bridge.
 
     A `Bridge` can have multiple `Accessories`.
