@@ -37,12 +37,12 @@ class State:
         Must be called with keyword arguments.
         """
         if address:
+            self.addresses = [util.get_local_address()]
+        else:
             if isinstance(address, str):
                 self.addresses = [address]
             else:
                 self.addresses = address
-        else:
-            self.addresses = [util.get_local_address()]
         self.mac: str = mac or util.generate_mac()
         self.pincode = pincode or util.generate_pincode()
         self.port = port or DEFAULT_PORT
