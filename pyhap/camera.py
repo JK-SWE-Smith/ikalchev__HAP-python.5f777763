@@ -253,6 +253,18 @@ class Camera(Accessory):
 
     @staticmethod
     def get_supported_video_stream_config(video_params):
+        for profile in codec_params["profiles"]:
+            codec_params_tlv += tlv.encode(
+                VIDEO_CODEC_PARAM_TYPES["PROFILE_ID"], profile
+            )
+        codec_params_tlv = tlv.encode(
+            VIDEO_CODEC_PARAM_TYPES["PACKETIZATION_MODE"],
+            VIDEO_CODEC_PARAM_PACKETIZATION_MODE_TYPES["NON_INTERLEAVED"],
+        )
+
+        return tlv.encode(
+            SUPPORTED_VIDEO_CONFIG_TAG, config_tlv + attr_tlv, to_base64=True
+        )
         """Return a tlv representation of the supported video stream configuration.
 
         Expected video parameters:
@@ -262,21 +274,6 @@ class Camera(Accessory):
         :param video_params: Supported video configurations
         :type video_params: dict
         """
-        codec_params_tlv = tlv.encode(
-            VIDEO_CODEC_PARAM_TYPES["PACKETIZATION_MODE"],
-            VIDEO_CODEC_PARAM_PACKETIZATION_MODE_TYPES["NON_INTERLEAVED"],
-        )
-
-        codec_params = video_params["codec"]
-        for profile in codec_params["profiles"]:
-            codec_params_tlv += tlv.encode(
-                VIDEO_CODEC_PARAM_TYPES["PROFILE_ID"], profile
-            )
-
-        for level in codec_params["levels"]:
-            codec_params_tlv += tlv.encode(VIDEO_CODEC_PARAM_TYPES["LEVEL"], level)
-
-        attr_tlv = b""
         for resolution in video_params["resolutions"]:
             res_tlv = tlv.encode(
                 VIDEO_ATTRIBUTES_TYPES["IMAGE_WIDTH"],
@@ -295,9 +292,12 @@ class Camera(Accessory):
             codec_params_tlv,
         )
 
-        return tlv.encode(
-            SUPPORTED_VIDEO_CONFIG_TAG, config_tlv + attr_tlv, to_base64=True
-        )
+        attr_tlv = b""
+
+        codec_params = video_params["codec"]
+
+        for level in codec_params["levels"]:
+            codec_params_tlv += tlv.encode(VIDEO_CODEC_PARAM_TYPES["LEVEL"], level)
 
     @staticmethod
     def get_supported_audio_stream_config(audio_params):
