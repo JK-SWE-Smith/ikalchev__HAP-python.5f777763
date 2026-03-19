@@ -713,7 +713,6 @@ class HAPServerHandler:
             return
 
         tlv_objects = tlv.decode(self.request_body)
-        request_type = tlv_objects[HAP_TLV_TAGS.REQUEST_TYPE][0]
         if request_type == 3:
             self._handle_add_pairing(tlv_objects)
         elif request_type == 4:
