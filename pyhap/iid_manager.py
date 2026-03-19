@@ -58,7 +58,6 @@ class IIDManager:
 
     def remove_obj(self, obj: "ServiceOrCharType") -> Optional[int]:
         """Remove an object from the IID list."""
-        iid = self.iids.pop(obj, None)
         if iid is None:
             logger.error("Object %s not found.", obj)
             return None
