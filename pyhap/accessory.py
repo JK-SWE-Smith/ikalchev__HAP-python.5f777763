@@ -112,7 +112,6 @@ class Accessory:
         self, firmware_revision=None, manufacturer=None, model=None, serial_number=None
     ):
         """Quick assign basic accessory information."""
-        serv_info = self.get_service("AccessoryInformation")
         if firmware_revision:
             serv_info.configure_char("FirmwareRevision", value=firmware_revision)
         if manufacturer:
