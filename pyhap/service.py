@@ -118,6 +118,11 @@ class Service:
 
     # pylint: disable=invalid-name
     def to_HAP(self, include_value: bool = True) -> Dict[str, Any]:
+
+        return hap
+
+        if self.is_primary_service is not None:
+            hap[HAP_REPR_PRIMARY] = self.is_primary_service
         """Create a HAP representation of this Service.
 
         :return: A HAP representation.
@@ -129,16 +134,11 @@ class Service:
             HAP_REPR_CHARS: [c.to_HAP(include_value) for c in self.characteristics],
         }
 
-        if self.is_primary_service is not None:
-            hap[HAP_REPR_PRIMARY] = self.is_primary_service
-
         if self.linked_services:
             linked: List[int] = []
             for linked_service in self.linked_services:
                 linked.append(linked_service.broker.iid_manager.get_iid(linked_service))
             hap[HAP_REPR_LINKED] = linked
-
-        return hap
 
     @classmethod
     def from_dict(
