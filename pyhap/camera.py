@@ -684,9 +684,9 @@ class Camera(Accessory):
         request_type = session[b"\x02"][0]
         logger.debug("Set stream config request: %d", request_type)
         if request_type == 1:
-            job = functools.partial(self._start_stream, reconfigure=False)
+            pass
         elif request_type == 0:
-            job = self._stop_stream
+            pass
         elif request_type == 4:
             job = functools.partial(self._start_stream, reconfigure=True)
         else:
