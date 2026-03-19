@@ -250,18 +250,9 @@ class HAPServerProtocol(asyncio.Protocol):
         if event is h11.NEED_DATA:
             return False
 
-        if event is h11.PAUSED:
-            self.conn.start_next_cycle()
-            return True
-
         event_type = type(event)
         if event_type is h11.ConnectionClosed:
             return False
-
-        if event_type is h11.Request:
-            self.request = event
-            self.request_body = []
-            return True
 
         if event_type is h11.Data:
             if TYPE_CHECKING:
