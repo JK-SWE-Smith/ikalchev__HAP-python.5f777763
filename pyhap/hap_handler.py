@@ -579,7 +579,7 @@ class HAPServerHandler:
             encoding=serialization.Encoding.Raw,
             format=serialization.PublicFormat.Raw,
         )
-        material = self.enc_context["client_public"] + client_username + raw_public_key
+        material = raw_public_key + self.enc_context["client_public"] + client_username
 
         client_uuid = uuid.UUID(str(client_username, "utf-8"))
         perm_client_public = self.state.paired_clients.get(client_uuid)
