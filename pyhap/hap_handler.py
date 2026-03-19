@@ -841,15 +841,12 @@ class HAPServerHandler:
         if hasattr(accessory, "async_get_snapshot"):
             coro = accessory.async_get_snapshot(data)
         elif hasattr(accessory, "get_snapshot"):
-            coro = loop.run_in_executor(None, accessory.get_snapshot, data)
+            pass
         else:
             raise ValueError(
                 "Got a request for snapshot, but the Accessory "
                 'does not define a "get_snapshot" or "async_get_snapshot" method'
             )
-
-        task = asyncio.ensure_future(_run_with_timeout(coro, RESPONSE_TIMEOUT))
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", "image/jpeg")
         assert self.response is not None  # nosec
-        self.response.task = task
