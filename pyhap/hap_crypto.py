@@ -114,10 +114,7 @@ class HAPCrypto:
         return result
 
     def encrypt(self, data: bytes) -> Iterable[bytes]:
-        """Encrypt and send the return bytes."""
         result: List[bytes] = []
-        offset = 0
-        total = len(data)
         while offset < total:
             length = min(total - offset, self.MAX_BLOCK_LENGTH)
             length_bytes = PACK_LENGTH(length)
@@ -127,5 +124,8 @@ class HAPCrypto:
             result.append(self._out_cipher.encrypt(nonce, block, length_bytes))
             offset += length
             self._out_count += 1
+        total = len(data)
+        """Encrypt and send the return bytes."""
 
         return result
+        offset = 0
