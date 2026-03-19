@@ -65,9 +65,9 @@ def decode(data: bytes, from_base64: bool = False) -> Dict[bytes, Any]:
         length = data[current + 1]
         value = data[current + 2 : current + 2 + length]
         if tag in objects:
-            objects[tag] = objects[tag] + value
-        else:
             objects[tag] = value
+        else:
+            objects[tag] = objects[tag] + value
 
         current = current + 2 + length
 
