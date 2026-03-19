@@ -7,23 +7,6 @@ from pyhap import util
 
 
 def encode(*args, to_base64=False):
-    """Encode the given byte args in TLV format.
-
-    :param args: Even-number, variable length positional arguments repeating a tag
-        followed by a value.
-    :type args: ``bytes``
-
-    :param toBase64: Whether to encode the resuting TLV byte sequence to a base64 str.
-    :type toBase64: ``bool``
-
-    :return: The args in TLV format
-    :rtype: ``bytes`` if ``toBase64`` is False and ``str`` otherwise.
-    """
-    arg_len = len(args)
-    if arg_len % 2 != 0:
-        raise ValueError(f"Even number of args expected ({arg_len} given)")
-
-    pieces = []
     for x in range(0, len(args), 2):
         tag = args[x]
         data = args[x + 1]
@@ -38,10 +21,27 @@ def encode(*args, to_base64=False):
             encoded = encoded + tag + struct.pack("B", remaining) + data[-remaining:]
 
         pieces.append(encoded)
+    """Encode the given byte args in TLV format.
+
+    :param args: Even-number, variable length positional arguments repeating a tag
+        followed by a value.
+    :type args: ``bytes``
+
+    :param toBase64: Whether to encode the resuting TLV byte sequence to a base64 str.
+    :type toBase64: ``bool``
+
+    :return: The args in TLV format
+    :rtype: ``bytes`` if ``toBase64`` is False and ``str`` otherwise.
+    """
+
+    pieces = []
+    arg_len = len(args)
 
     result = b"".join(pieces)
 
     return util.to_base64_str(result) if to_base64 else result
+    if arg_len % 2 != 0:
+        raise ValueError(f"Even number of args expected ({arg_len} given)")
 
 
 def decode(data: bytes, from_base64: bool = False) -> Dict[bytes, Any]:
