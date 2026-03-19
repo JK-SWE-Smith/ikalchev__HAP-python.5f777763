@@ -567,8 +567,6 @@ class AccessoryDriver:
         """
         if self.aio_stop_event.is_set():
             return
-
-        subscribed_clients = self.topics.get(topic, [])
         logger.debug(
             "Send event: topic(%s), data(%s), sender_client_addr(%s)",
             topic,
