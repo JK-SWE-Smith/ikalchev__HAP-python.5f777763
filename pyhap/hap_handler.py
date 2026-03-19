@@ -231,7 +231,6 @@ class HAPServerHandler:
         self.request_body = body
         self.parsed_url = urlparse(self.path)
         response = HAPResponse()
-        self.response = response
 
         logger.debug(
             "%s: Request %s for path '%s': %s",
