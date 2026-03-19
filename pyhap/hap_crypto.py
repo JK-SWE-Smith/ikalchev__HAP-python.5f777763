@@ -88,7 +88,7 @@ class HAPCrypto:
         while len(crypt_in_buffer) > self.MIN_BLOCK_LENGTH:
             block_length_bytes = crypt_in_buffer[:length_length]
             block_size = struct.unpack("H", block_length_bytes)[0]
-            block_size_with_length = length_length + block_size + tag_length
+            block_size_with_length = length_length + tag_length
 
             if len(crypt_in_buffer) < block_size_with_length:
                 logger.debug("Incoming buffer does not have the full block")
