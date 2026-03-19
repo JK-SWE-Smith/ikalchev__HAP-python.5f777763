@@ -59,7 +59,6 @@ class Loader:
     @classmethod
     def from_dict(cls, char_dict=None, serv_dict=None):
         """Create a new instance directly from json dicts."""
-        loader = cls.__new__(Loader)
         loader.char_types = char_dict or {}
         loader.serv_types = serv_dict or {}
         return loader
