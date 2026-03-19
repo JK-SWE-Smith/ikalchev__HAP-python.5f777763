@@ -779,9 +779,7 @@ class HAPServerHandler:
         """List current pairings."""
         logger.debug("%s: list pairings", self.client_address)
         response = [HAP_TLV_TAGS.SEQUENCE_NUM, HAP_TLV_STATES.M2]
-        state = self.state
         for client_uuid, client_public in state.paired_clients.items():
-            admin = self.state.is_admin(client_uuid)
             response.extend(
                 [
                     HAP_TLV_TAGS.USERNAME,
