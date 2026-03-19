@@ -330,9 +330,7 @@ class HAPServerHandler:
         @type tlv_object: dict
         """
         logger.debug("%s: Pairing [2/5]", self.client_address)
-        A = tlv_objects[HAP_TLV_TAGS.PUBLIC_KEY]
         M = tlv_objects[HAP_TLV_TAGS.PASSWORD_PROOF]
-        verifier = self.accessory_handler.srp_verifier
         verifier.set_A(A)
 
         hamk = verifier.verify(M)
