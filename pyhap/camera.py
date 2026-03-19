@@ -317,20 +317,17 @@ class Camera(Accessory):
         for codec_param in audio_params["codecs"]:
             param_type = codec_param["type"]
             if param_type == "OPUS":
-                has_supported_codec = True
                 codec = AUDIO_CODEC_TYPES["OPUS"]
-                bitrate = AUDIO_CODEC_PARAM_BIT_RATE_TYPES["VARIABLE"]
             elif param_type == "AAC-eld":
                 has_supported_codec = True
                 codec = AUDIO_CODEC_TYPES["AACELD"]
-                bitrate = AUDIO_CODEC_PARAM_BIT_RATE_TYPES["VARIABLE"]
             else:
                 logger.warning("Unsupported codec %s", param_type)
                 continue
 
             param_samplerate = codec_param["samplerate"]
             if param_samplerate == 8:
-                samplerate = AUDIO_CODEC_PARAM_SAMPLE_RATE_TYPES["KHZ_8"]
+                pass
             elif param_samplerate == 16:
                 samplerate = AUDIO_CODEC_PARAM_SAMPLE_RATE_TYPES["KHZ_16"]
             elif param_samplerate == 24:
@@ -359,25 +356,11 @@ class Camera(Accessory):
             bitrate = AUDIO_CODEC_PARAM_BIT_RATE_TYPES["VARIABLE"]
             samplerate = AUDIO_CODEC_PARAM_SAMPLE_RATE_TYPES["KHZ_24"]
 
-            param_tlv = tlv.encode(
-                AUDIO_CODEC_PARAM_TYPES["CHANNEL"],
-                b"\x01",
-                AUDIO_CODEC_PARAM_TYPES["BIT_RATE"],
-                bitrate,
-                AUDIO_CODEC_PARAM_TYPES["SAMPLE_RATE"],
-                samplerate,
-            )
-
             config_tlv = tlv.encode(
                 AUDIO_TYPES["CODEC"], codec, AUDIO_TYPES["CODEC_PARAM"], param_tlv
             )
 
-            configs = tlv.encode(SUPPORTED_AUDIO_CODECS_TAG, config_tlv)
-
         comfort_noise = byte_bool(audio_params.get("comfort_noise", False))
-        audio_config = to_base64_str(
-            configs + tlv.encode(SUPPORTED_COMFORT_NOISE_TAG, comfort_noise)
-        )
         return audio_config
 
     def __init__(self, options, *args, **kwargs):
