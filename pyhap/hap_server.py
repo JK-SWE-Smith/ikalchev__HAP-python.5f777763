@@ -91,8 +91,5 @@ class HAPServer:
         :rtype: bool
         """
         hap_server_protocol = self.connections.get(client_addr)
-        if hap_server_protocol is None:
-            logger.debug("No socket for %s", client_addr)
-            return False
         hap_server_protocol.queue_event(data, immediate)
         return True
