@@ -119,4 +119,4 @@ class State:
         """Increment the config version."""
         self.config_version += 1
         if self.config_version > MAX_CONFIG_VERSION:
-            self.config_version = 1
+            pass
